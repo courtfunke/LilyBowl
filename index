@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#221a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lily's Scores">
+<title>Lily's Bowling Scores</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23221a4d'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%23ff4f45'/%3E%3Ccircle cx='26' cy='28' r='3' fill='%23221a4d'/%3E%3Ccircle cx='35' cy='26' r='3' fill='%23221a4d'/%3E%3Ccircle cx='33' cy='35' r='3' fill='%23221a4d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0d1c);--ink:light-dark(#15131f,#f1effa);--mute:light-dark(#5d5a6e,#aaa6c2);--line:light-dark(#e3e0ee,#2b2745);--panel:light-dark(#f6f4fb,#181530);--board:#221a4d;--board2:#2e2466;--red:#ff4f45;--lime:#c8f53a;--ok:light-dark(#1d7a3e,#7ad69a)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px,env(safe-area-inset-left,0px))}
+h1{font:700 30px/1.05 "Chakra Petch",sans-serif;letter-spacing:-.02em;margin:4px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.board{background:var(--board);color:#fff;border-radius:18px;padding:20px 14px 16px;position:relative;overflow:hidden}
+.board::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(90deg,var(--red) 0 24px,#fff 24px 31px)}
+.bhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.who{font:700 22px/1.1 "Chakra Petch",sans-serif}
+.when{color:#c9c3f0;font-size:14px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.fr{background:var(--board2);border:1px solid #4a3f93;border-radius:10px;padding:6px 4px 8px;text-align:center}
+.fr b{display:block;font:600 13px Figtree,sans-serif;color:#c9c3f0}
+.fr span{display:block;font:700 clamp(30px,9vw,42px)/1.1 "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.fr.ser{grid-column:1/-1;background:var(--red);border-color:var(--red);display:flex;align-items:center;justify-content:space-between;padding:6px 16px;text-align:left}
+.fr.ser b{color:#fff;font-size:16px}
+.board.new .fr span{color:var(--lime)}
+.board.new .fr.ser span{color:#fff}
+.raw{margin-top:12px;font-size:14px;color:#d9d4ff;background:#1a1440;border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.note{margin:10px 0 0;color:#c9c3f0;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+input[type=text],input[type=url],select,textarea{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;padding:11px 12px}
+.row{margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+button{font:600 16px Figtree,sans-serif;border-radius:12px;padding:12px 16px;min-height:48px;cursor:pointer;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button.go.stop{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btns{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.status{margin-top:12px;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px}
+.dot.on{background:var(--ok);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+.warn{margin-top:12px;font-size:14px;border-left:3px solid var(--red);padding:6px 10px;background:color-mix(in srgb,var(--red) 8%,transparent)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:15px}
+.toggles label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;min-height:36px}
+.toggles input{width:20px;height:20px}
+h2{font:700 20px/1.2 "Chakra Petch",sans-serif;margin:28px 0 8px}
+.hits{list-style:none;margin:0;padding:0}
+.hits li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.hits time{font-size:13px;color:var(--mute);white-space:nowrap;padding-top:2px}
+.hits .l{overflow-wrap:anywhere}
+.muted{color:var(--mute);font-size:14px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:36px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Lily's Bowling Scores</h1>
+  <p class="sub">Paste today's results link. While this page is open it checks until midnight and lights up when her scores change.</p>
+
+  <section class="board" id="board" aria-live="polite">
+    <div class="bhead"><div class="who" id="who">Lily Funke</div><div class="when" id="when">No scores yet today</div></div>
+    <div id="boardBody"></div>
+  </section>
+
+  <section class="panel">
+    <form id="f">
+      <div class="row"><label for="url">Results link (Google Sheet, PDF or web page)</label><input id="url" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+      <div class="two row">
+        <div><label for="name">Bowler's name</label><input id="name" type="text" autocomplete="off"></div>
+        <div><label for="every">Check every</label><select id="every"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
+      </div>
+      <div class="btns"><button class="go" id="start" type="submit">Start watching</button><button id="now" type="button">Check now</button></div>
+    </form>
+    <div class="toggles">
+      <label><input type="checkbox" id="awake"> Keep screen on</label>
+      <label><input type="checkbox" id="notify"> Notify me</label>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="stxt">Not watching yet.</span></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <h2>Every line with her name</h2>
+  <ul class="hits" id="hits"></ul>
+  <p class="muted" id="nohits">Nothing found yet today.</p>
+
+  <h2>Link won't load?</h2>
+  <p class="muted">Some sites block other pages from reading them. Download the PDF or copy the results, then add them here.</p>
+  <div class="row"><label for="file">Results file (PDF, CSV or text)</label><input id="file" type="file" accept=".pdf,.csv,.txt,text/plain,text/csv,application/pdf"></div>
+  <div class="row"><label for="paste">Or paste the results</label><textarea id="paste" rows="4"></textarea></div>
+  <button id="search" type="button">Search pasted text</button>
+
+  <details><summary>Settings and today's checks</summary>
+    <div class="row" style="margin-top:10px"><label for="proxy">Backup reader for sites that block direct reading</label><input id="proxy" type="text" autocomplete="off"><p class="muted">Used only when a link can't be read directly. Leave blank to turn it off.</p></div>
+    <button id="clear" type="button">Clear today's results</button>
+    <ul class="hits" id="log" style="margin-top:10px"></ul>
+  </details>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const GAMES=6;
+const DEFAULT_PROXY='https://api.allorigins.win/raw?url=';
+let st=Object.assign({name:'Lily Funke',url:'',every:10,proxy:DEFAULT_PROXY,awake:false,notify:false},LS.get('bw-settings',{}));
+let day=LS.get('bw-day',null);
+if(!day||day.date!==today())day={date:today(),hits:[],log:[]};
+let timer=null,running=false,nextAt=0,ctx=null,lock=null,busy=false;
+
+$('#url').value=st.url;$('#name').value=st.name;$('#every').value=String(st.every);$('#proxy').value=st.proxy;$('#awake').checked=st.awake;$('#notify').checked=st.notify&&'Notification' in window&&Notification.permission==='granted';
+const save=()=>{Object.assign(st,{name:$('#name').value.trim()||'Lily Funke',url:$('#url').value.trim(),every:+$('#every').value,proxy:$('#proxy').value.trim(),awake:$('#awake').checked,notify:$('#notify').checked});LS.set('bw-settings',st)};
+const saveDay=()=>LS.set('bw-day',day);
+const first=()=>st.name.split(/\s+/)[0];
+
+/* ---- finding her scores ---- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function nums(l){return (l.match(/(?<![\d.\/:,-])\d{1,4}(?![\d.\/:%])/g)||[]).map(Number)}
+function findLines(text,name){
+  const parts=norm(name).split(/\s+/).filter(Boolean),fn=parts[0]||'',ln=parts[parts.length-1]||'';
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/[\t ]+/g,' ').trim()).filter(Boolean);
+  const out=[];
+  lines.forEach((l,i)=>{
+    const n=norm(l);if(!ln||!n.includes(ln))return;
+    if(parts.length>1&&!(n.includes(fn)||new RegExp('(^|[^a-z])'+fn[0]+'\\.?([^a-z]|$)').test(n)))return;
+    let s=l,j=i;
+    while(nums(s).length<2&&j<i+8&&j+1<lines.length){j++;s+=' · '+lines[j]}
+    out.push(s);
+  });
+  return [...new Set(out)];
+}
+function parse(line){
+  const n=nums(line).filter(x=>x<=1800);
+  for(let k=Math.min(GAMES,n.length-1);k>=2;k--)for(let j=0;j+k<n.length;j++){
+    const g=n.slice(j,j+k);if(g.every(x=>x<=300)&&g.reduce((a,b)=>a+b,0)===n[j+k])return{games:g,series:n[j+k],sure:true};
+  }
+  return{games:n.filter(x=>x>0&&x<=300).slice(0,GAMES),series:null,sure:false};
+}
+
+/* ---- drawing ---- */
+function renderBoard(){
+  document.title=first()+"'s Bowling Scores";
+  $('#title').textContent=first()+"'s Bowling Scores";$('#who').textContent=st.name;
+  const h=day.hits[0],b=$('#boardBody');
+  const p=h?parse(h.line):{games:[],series:null,sure:true};
+  $('#when').textContent=h?(h.isNew?'New at ':'Found at ')+hm(h.at):'No scores yet today';
+  const sure=p.sure||!p.games.length;
+  let fr='';
+  for(let i=0;i<GAMES;i++)fr+=`<div class="fr"><b>${sure?'Game ':'No. '}${i+1}</b><span>${p.games[i]!=null?p.games[i]:'–'}</span></div>`;
+  const total=p.series!=null?p.series:(p.games.length&&!p.sure?'–':(p.games.length?p.games.reduce((a,c)=>a+c,0):'–'));
+  fr+=`<div class="fr ser"><b>Series</b><span>${total}</span></div>`;
+  b.innerHTML=`<div class="frames">${fr}</div>`+(h?'<div class="raw"></div>':'<p class="note">Waiting for her name to show up in the results.</p>')+(h&&!p.sure&&p.games.length?'<p class="note">These are the numbers on her line. Check the line above to see which are game scores.</p>':'');
+  if(h)b.querySelector('.raw').textContent=h.line;
+  $('#board').classList.toggle('new',!!(h&&h.isNew));
+}
+function li(at,text){const e=document.createElement('li'),t=document.createElement('time'),d=document.createElement('div');t.textContent=hm(at);d.className='l';d.textContent=text;e.append(t,d);return e}
+function renderLists(){
+  const ul=$('#hits');ul.innerHTML='';day.hits.forEach(h=>ul.append(li(h.at,h.line)));
+  $('#nohits').hidden=day.hits.length>0;
+  const lg=$('#log');lg.innerHTML='';day.log.slice(0,40).forEach(e=>lg.append(li(e.at,e.msg)));
+}
+const render=()=>{renderBoard();renderLists()};
+function log(msg){day.log.unshift({at:Date.now(),msg});day.log=day.log.slice(0,60);saveDay();renderLists()}
+
+/* ---- alerts ---- */
+function chime(){try{if(!ctx)return;[0,.18].forEach((d,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=i?1046:784;g.gain.setValueAtTime(.0001,ctx.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,ctx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d+.35);o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.4)})}catch(e){}}
+function alertNew(line){
+  chime();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  document.title='★ New score for '+first();
+  if(st.notify&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('New score for '+first(),{body:line.slice(0,140)})}catch(e){}}
+}
+function unlockAudio(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}}
+
+function process(text,src){
+  const found=findLines(text,st.name);
+  const known=new Set(day.hits.map(h=>h.line));
+  const fresh=found.filter(l=>!known.has(l));
+  day.hits.forEach(h=>h.isNew=false);
+  fresh.slice().reverse().forEach(l=>day.hits.unshift({line:l,at:Date.now(),isNew:true,src}));
+  saveDay();render();
+  if(fresh.length){alertNew(fresh[0]);log(fresh.length+' new line'+(fresh.length>1?'s':'')+' with '+first()+"'s name")}
+  else log(found.length?'Checked: no change':'Checked: '+first()+' not listed yet');
+}
+
+/* ---- reading a link ---- */
+function sourceUrl(u){
+  let m=u.match(/docs\.google\.com\/spreadsheets\/d\/e\/([\w-]+)/);
+  const g=u.match(/[#&?]gid=(\d+)/),gid=g?'&gid='+g[1]:'';
+  if(m)return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${gid}`;
+  m=u.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/);
+  if(m)return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid}`;
+  m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if(m)return `https://drive.google.com/uc?export=download&id=${m[1]}`;
+  return u;
+}
+function csvText(t){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'&&t[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+  row.push(cell);rows.push(row);
+  return rows.map(r=>r.map(s=>s.trim()).filter(Boolean).join(' | ')).join('\n');
+}
+function htmlText(h){
+  const doc=new DOMParser().parseFromString(h,'text/html');
+  doc.querySelectorAll('script,style,noscript,template,svg').forEach(e=>e.remove());
+  doc.querySelectorAll('td,th').forEach(e=>e.append(' | '));
+  doc.querySelectorAll('tr,p,div,li,br,h1,h2,h3,h4,h5,h6,table,section,article,dt,dd').forEach(e=>e.append('\n'));
+  return (doc.body?doc.body.textContent:'').replace(/ \| \s*\n/g,'\n');
+}
+let pdfLib=null;
+function loadPdf(){return pdfLib||(pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;no(new Error('pdf reader did not load'))};document.head.append(s)}))}
+async function pdfText(buf){
+  const lib=await loadPdf(),doc=await lib.getDocument({data:buf}).promise;let out='';
+  for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();let y=null;tc.items.forEach(it=>{const yy=it.transform[5];out+=(y!==null&&Math.abs(yy-y)>2?'\n':' ')+it.str;y=yy});out+='\n'}
+  return out;
+}
+async function toText(buf,type,name){
+  const head=new Uint8Array(buf.slice(0,5));
+  if(/pdf/i.test(type)||/\.pdf$/i.test(name||'')||String.fromCharCode(...head)==='%PDF-'){const t=await pdfText(buf);if(!t.trim())throw new Error('That PDF has no readable text (it may be a scanned picture).');return t}
+  const t=new TextDecoder().decode(buf);
+  if(/html/i.test(type)||/^\s*<(!doctype|html)/i.test(t))return htmlText(t);
+  if(/csv/i.test(type)||/\.csv$/i.test(name||''))return csvText(t);
+  return t;
+}
+async function readUrl(url){
+  const target=sourceUrl(url),tries=[target];
+  if(st.proxy)tries.push(st.proxy+encodeURIComponent(target));
+  let last;
+  for(const t of tries){
+    try{
+      const r=await fetch(t,{cache:'no-store'});
+      if(!r.ok){last=new Error('The site answered '+r.status+(r.status===401||r.status===403?' (it may need a login or isn\'t shared publicly)':''));continue}
+      return await toText(await r.arrayBuffer(),r.headers.get('content-type')||'',url);
+    }catch(e){last=e}
+  }
+  throw last||new Error('Could not read the link');
+}
+
+/* ---- watching ---- */
+function setStatus(t,on){$('#stxt').textContent=t;$('#dot').classList.toggle('on',!!on)}
+function warn(t){const w=$('#warn');w.hidden=!t;w.textContent=t||''}
+async function check(){
+  save();
+  if(!st.url){warn('Paste the results link first.');return}
+  if(busy)return;busy=true;
+  setStatus('Checking now…',running);
+  try{const t=await readUrl(st.url);warn('');if(!t.trim())log('The page came back empty');else process(t,'link')}
+  catch(e){
+    const m=(e&&e.message)||'';
+    log("Couldn't read the link"+(m?': '+m.slice(0,120):''));
+    warn(/Failed to fetch|NetworkError|Load failed/i.test(m)?"This site won't let other pages read it. Download the file or copy the results into the box below.":"Couldn't read the link this time"+(m?' ('+m+')':'')+'. It will try again at the next check.');
+  }
+  busy=false;
+  if(running)schedule();else setStatus('Last checked '+hm(Date.now())+'.',false);
+}
+function schedule(){
+  clearTimeout(timer);
+  nextAt=Date.now()+st.every*60000;
+  const end=new Date();end.setHours(23,59,0,0);
+  if(nextAt>end.getTime()){stop('Done for today. Start again next tournament.');return}
+  timer=setTimeout(check,st.every*60000);
+  setStatus('Watching. Last checked '+hm(Date.now())+', next at '+hm(nextAt)+'.',true);
+}
+function stop(msg){running=false;clearTimeout(timer);releaseLock();$('#start').textContent='Start watching';$('#start').classList.remove('stop');setStatus(msg||'Stopped.',false)}
+
+async function getLock(){if(!st.awake||!running||lock||!('wakeLock' in navigator))return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}}
+function releaseLock(){try{lock&&lock.release()}catch(e){}lock=null}
+
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();unlockAudio();
+  if(running){stop('Stopped. Press Start to watch again.');return}
+  save();if(!st.url){warn('Paste the results link first.');return}
+  if(day.date!==today()){day={date:today(),hits:[],log:[]};saveDay();render()}
+  running=true;$('#start').textContent='Stop watching';$('#start').classList.add('stop');getLock();log('Started watching');check();
+});
+$('#now').addEventListener('click',()=>{unlockAudio();if(running)clearTimeout(timer);check()});
+['name','every','proxy'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();render()}));
+$('#awake').addEventListener('change',()=>{save();if(st.awake)getLock();else releaseLock();if(st.awake&&!('wakeLock' in navigator))warn("This browser can't keep the screen on. Set your phone's auto-lock to a longer time instead.")});
+$('#notify').addEventListener('change',async e=>{
+  if(e.target.checked){
+    if(!('Notification' in window)){e.target.checked=false;warn("This browser can't show notifications here. On iPhone, add this page to your Home Screen first.")}
+    else{let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(err){}}if(p!=='granted'){e.target.checked=false;warn('Notifications are blocked for this site in your browser settings.')}}
+  }
+  save();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  document.title=first()+"'s Bowling Scores";
+  getLock();
+  if(running&&Date.now()>=nextAt-5000){clearTimeout(timer);check()}
+});
+$('#search').addEventListener('click',()=>{save();const t=$('#paste').value;if(t.trim())process(/,/.test(t)&&!/\t/.test(t)&&t.split('\n')[0].split(',').length>3?csvText(t):t,'pasted')});
+$('#file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;save();
+  try{process(await toText(await f.arrayBuffer(),f.type,f.name),'file');warn('')}
+  catch(err){warn(err&&err.message?err.message:"Couldn't open that file.")}
+  e.target.value='';
+});
+$('#clear').addEventListener('click',()=>{day={date:today(),hits:[],log:[]};saveDay();render()});
+
+render();
+}
+</script>
+</body>
+</html>
